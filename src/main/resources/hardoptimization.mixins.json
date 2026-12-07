@@ -8,6 +8,8 @@
 		"server.MinecraftServerMixin",
 		"world.LevelChunkAccessor",
 		"world.LevelMixin",
+		"world.LevelTicksMixin",
+		"world.RedStoneWireBlockMixin",
 		"world.ShapesMixin",
 		"world.ChunkMapMixin",
 		"entity.EntityGetterMixin",

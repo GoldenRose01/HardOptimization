@@ -29,6 +29,9 @@ public final class HardOptimizationConfig {
 	public boolean enableXpOrbMergeFastPath = true;
 	public boolean enableArrowFastPath = true;
 	public boolean enableHopperFastPath = true;
+	public boolean enableBlockEntityCompaction = true;
+	public boolean enableRedstoneFastPath = true;
+	public boolean enableLevelTicksFastPath = true;
 	public boolean enableChunkSaveThrottling = true;
 	public boolean enableNetworkBufferOptimization = true;
 	public boolean yieldToConflictingMods = true;
