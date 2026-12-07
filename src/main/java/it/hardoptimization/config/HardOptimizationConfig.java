@@ -34,6 +34,8 @@ public final class HardOptimizationConfig {
 	public boolean enableLevelTicksFastPath = true;
 	public boolean enableChunkSaveThrottling = true;
 	public boolean enableNetworkBufferOptimization = true;
+	public boolean enableAiThrottling = true;
+	public boolean enableAutoTuning = true;
 	public boolean yieldToConflictingMods = true;
 
 	public static synchronized HardOptimizationConfig get() {

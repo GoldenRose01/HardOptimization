@@ -38,6 +38,7 @@ public final class HardOptCommand {
 				.executes(ctx -> showMemory(ctx.getSource()))
 				.then(Commands.literal("gc").executes(ctx -> runGc(ctx.getSource()))))
 			.then(Commands.literal("hotspots").executes(ctx -> showHotspots(ctx.getSource())))
+			.then(Commands.literal("mods").executes(ctx -> showMods(ctx.getSource())))
 			.then(Commands.literal("reload").executes(ctx -> reloadConfig(ctx.getSource())))
 		);
 	}
@@ -141,6 +142,20 @@ public final class HardOptCommand {
 				rank, h.dim(), h.chunkX(), h.chunkZ(), blockX, blockZ, h.entities()
 			)).withStyle(color), false);
 		}
+		return 1;
+	}
+
+	private static int showMods(CommandSourceStack source) {
+		var mods = net.fabricmc.loader.api.FabricLoader.getInstance().getAllMods();
+		source.sendSuccess(() -> Component.literal(
+			"=== Loaded Mods (" + mods.size() + ") ==="
+		).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
+		mods.stream()
+			.filter(m -> !m.getMetadata().getId().startsWith("fabric-") && !m.getMetadata().getId().equals("java") && !m.getMetadata().getId().equals("minecraft"))
+			.limit(20)
+			.forEach(m -> source.sendSuccess(() -> Component.literal(
+				" - " + m.getMetadata().getName() + " (" + m.getMetadata().getId() + " " + m.getMetadata().getVersion().getFriendlyString() + ")"
+			).withStyle(ChatFormatting.AQUA), false));
 		return 1;
 	}
 
