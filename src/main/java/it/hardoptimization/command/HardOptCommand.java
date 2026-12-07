@@ -10,11 +10,19 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ChunkPos;
 
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryUsage;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public final class HardOptCommand {
 	private HardOptCommand() {
@@ -29,6 +37,7 @@ public final class HardOptCommand {
 			.then(Commands.literal("memory")
 				.executes(ctx -> showMemory(ctx.getSource()))
 				.then(Commands.literal("gc").executes(ctx -> runGc(ctx.getSource()))))
+			.then(Commands.literal("hotspots").executes(ctx -> showHotspots(ctx.getSource())))
 			.then(Commands.literal("reload").executes(ctx -> reloadConfig(ctx.getSource())))
 		);
 	}
@@ -95,6 +104,43 @@ public final class HardOptCommand {
 		source.sendSuccess(() -> Component.literal(
 			String.format("Advisory GC complete: %d MB -> %d MB (freed %d MB)", before, after, Math.max(0, before - after))
 		).withStyle(ChatFormatting.GREEN), true);
+		return 1;
+	}
+
+	private static int showHotspots(CommandSourceStack source) {
+		record ChunkHotspot(String dim, int chunkX, int chunkZ, int entities) {
+		}
+		List<ChunkHotspot> hotspots = new ArrayList<>();
+		for (ServerLevel level : source.getServer().getAllLevels()) {
+			String dim = level.dimension().identifier().toString();
+			Map<Long, Integer> counts = new HashMap<>();
+			for (Entity entity : level.getAllEntities()) {
+				ChunkPos cp = entity.chunkPosition();
+				counts.merge(ChunkPos.asLong(cp.x, cp.z), 1, Integer::sum);
+			}
+			for (Map.Entry<Long, Integer> entry : counts.entrySet()) {
+				long key = entry.getKey();
+				hotspots.add(new ChunkHotspot(dim, ChunkPos.getX(key), ChunkPos.getZ(key), entry.getValue()));
+			}
+		}
+		hotspots.sort(Comparator.comparingInt(ChunkHotspot::entities).reversed());
+		source.sendSuccess(() -> Component.literal("=== HardOptimization Top 5 Entity Hotspots ===").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
+		if (hotspots.isEmpty()) {
+			source.sendSuccess(() -> Component.literal("No active entity hotspots found.").withStyle(ChatFormatting.GRAY), false);
+			return 1;
+		}
+		int limit = Math.min(5, hotspots.size());
+		for (int i = 0; i < limit; i++) {
+			ChunkHotspot h = hotspots.get(i);
+			int blockX = (h.chunkX() << 4) + 8;
+			int blockZ = (h.chunkZ() << 4) + 8;
+			ChatFormatting color = h.entities() >= 200 ? ChatFormatting.RED : (h.entities() >= 64 ? ChatFormatting.YELLOW : ChatFormatting.GREEN);
+			int rank = i + 1;
+			source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+				" #%d [%s] chunk (%d, %d) ~ block (%d, %d): %d entities",
+				rank, h.dim(), h.chunkX(), h.chunkZ(), blockX, blockZ, h.entities()
+			)).withStyle(color), false);
+		}
 		return 1;
 	}
 

@@ -12,9 +12,12 @@ public abstract class LivingEntityMixin {
 	@Shadow
 	public abstract boolean isDeadOrDying();
 
+	@Shadow
+	public abstract boolean isPushable();
+
 	@Inject(method = "pushEntities", at = @At("HEAD"), cancellable = true)
 	private void hardopt$skipPushWhenDying(CallbackInfo ci) {
-		if (this.isDeadOrDying()) {
+		if (this.isDeadOrDying() || !this.isPushable()) {
 			ci.cancel();
 		}
 	}

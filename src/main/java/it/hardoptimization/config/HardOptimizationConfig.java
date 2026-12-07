@@ -25,6 +25,9 @@ public final class HardOptimizationConfig {
 	public boolean enableShapesFastPath = true;
 	public boolean enableEntityCollisionFastPath = true;
 	public boolean enableEntityPushFastPath = true;
+	public boolean enableItemMergeFastPath = true;
+	public boolean enableXpOrbMergeFastPath = true;
+	public boolean enableArrowFastPath = true;
 	public boolean enableHopperFastPath = true;
 	public boolean enableChunkSaveThrottling = true;
 	public boolean enableNetworkBufferOptimization = true;

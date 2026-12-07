@@ -12,6 +12,9 @@
 		"world.ChunkMapMixin",
 		"entity.EntityGetterMixin",
 		"entity.LivingEntityMixin",
+		"entity.ItemEntityMixin",
+		"entity.ExperienceOrbMixin",
+		"entity.AbstractArrowMixin",
 		"entity.HopperBlockEntityMixin",
 		"network.CompressionEncoderMixin"
 	],
