@@ -29,6 +29,8 @@ public final class NativeBridge {
 	private static MethodHandle fnVersion;
 	private static MethodHandle fnHash64;
 	private static MethodHandle fnBatchAabbOverlaps;
+	private static MethodHandle fnZlibCompress;
+	private static MethodHandle fnZlibDecompress;
 
 	private NativeBridge() {
 	}
@@ -74,6 +76,23 @@ public final class NativeBridge {
 					ValueLayout.ADDRESS, ValueLayout.JAVA_LONG,
 					ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE,
 					ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE,
+					ValueLayout.ADDRESS, ValueLayout.JAVA_LONG
+				)
+			);
+			fnZlibCompress = linker.downcallHandle(
+				lookup.find("hardopt_zlib_compress").orElseThrow(),
+				FunctionDescriptor.of(
+					ValueLayout.JAVA_LONG,
+					ValueLayout.ADDRESS, ValueLayout.JAVA_LONG,
+					ValueLayout.ADDRESS, ValueLayout.JAVA_LONG,
+					ValueLayout.JAVA_INT
+				)
+			);
+			fnZlibDecompress = linker.downcallHandle(
+				lookup.find("hardopt_zlib_decompress").orElseThrow(),
+				FunctionDescriptor.of(
+					ValueLayout.JAVA_LONG,
+					ValueLayout.ADDRESS, ValueLayout.JAVA_LONG,
 					ValueLayout.ADDRESS, ValueLayout.JAVA_LONG
 				)
 			);
@@ -148,6 +167,36 @@ public final class NativeBridge {
 			);
 		} catch (Throwable t) {
 			throw new RuntimeException("Native batchAabbOverlaps call failed", t);
+		}
+	}
+
+	/**
+	 * Compresses off-heap `src` into `dst` using Rust zlib.
+	 * Returns compressed byte count (>= 0) or -1 if native core is unavailable or buffer too small.
+	 */
+	public static long zlibCompress(MemorySegment src, long srcLen, MemorySegment dst, long dstCap, int level) {
+		if (!available || fnZlibCompress == null) {
+			return -1L;
+		}
+		try {
+			return (long) fnZlibCompress.invokeExact(src, srcLen, dst, dstCap, level);
+		} catch (Throwable t) {
+			return -1L;
+		}
+	}
+
+	/**
+	 * Decompresses off-heap `src` into `dst` using Rust zlib.
+	 * Returns decompressed byte count (>= 0) or -1 if native core is unavailable or buffer too small.
+	 */
+	public static long zlibDecompress(MemorySegment src, long srcLen, MemorySegment dst, long dstCap) {
+		if (!available || fnZlibDecompress == null) {
+			return -1L;
+		}
+		try {
+			return (long) fnZlibDecompress.invokeExact(src, srcLen, dst, dstCap);
+		} catch (Throwable t) {
+			return -1L;
 		}
 	}
 

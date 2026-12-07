@@ -74,3 +74,91 @@ pub unsafe extern "C" fn hardopt_batch_aabb_overlaps(
     }
     written
 }
+
+/// Compresses `src_ptr[0..src_len]` into `dst_ptr[0..dst_cap]` using zlib.
+/// Returns compressed byte length (>= 0) or -1 on error / insufficient capacity.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn hardopt_zlib_compress(
+    src_ptr: *const u8,
+    src_len: usize,
+    dst_ptr: *mut u8,
+    dst_cap: usize,
+    level: u32,
+) -> i64 {
+    if src_ptr.is_null() || dst_ptr.is_null() || dst_cap == 0 {
+        return -1;
+    }
+    let src = unsafe { slice::from_raw_parts(src_ptr, src_len) };
+    let dst = unsafe { slice::from_raw_parts_mut(dst_ptr, dst_cap) };
+
+    use std::io::Write;
+    let compression = flate2::Compression::new(level.min(9));
+    let mut encoder = flate2::write::ZlibEncoder::new(Vec::with_capacity(src_len.min(dst_cap)), compression);
+    if encoder.write_all(src).is_err() {
+        return -1;
+    }
+    let Ok(compressed) = encoder.finish() else {
+        return -1;
+    };
+    if compressed.len() > dst_cap {
+        return -1;
+    }
+    dst[..compressed.len()].copy_from_slice(&compressed);
+    compressed.len() as i64
+}
+
+/// Decompresses zlib-compressed `src_ptr[0..src_len]` into `dst_ptr[0..dst_cap]`.
+/// Returns decompressed byte length (>= 0) or -1 on error / insufficient capacity.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn hardopt_zlib_decompress(
+    src_ptr: *const u8,
+    src_len: usize,
+    dst_ptr: *mut u8,
+    dst_cap: usize,
+) -> i64 {
+    if src_ptr.is_null() || dst_ptr.is_null() || src_len == 0 || dst_cap == 0 {
+        return -1;
+    }
+    let src = unsafe { slice::from_raw_parts(src_ptr, src_len) };
+    let dst = unsafe { slice::from_raw_parts_mut(dst_ptr, dst_cap) };
+
+    use std::io::Read;
+    let mut decoder = flate2::read::ZlibDecoder::new(src);
+    let mut total = 0usize;
+    loop {
+        if total >= dst_cap {
+            let mut probe = [0u8; 1];
+            if matches!(decoder.read(&mut probe), Ok(0)) {
+                break;
+            }
+            return -1;
+        }
+        match decoder.read(&mut dst[total..]) {
+            Ok(0) => break,
+            Ok(n) => total += n,
+            Err(_) => return -1,
+        }
+    }
+    total as i64
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_zlib_roundtrip() {
+        let input = b"HardOptimization off-heap zlib test payload repeated repeated repeated!";
+        let mut compressed = vec![0u8; 256];
+        let comp_len = unsafe {
+            hardopt_zlib_compress(input.as_ptr(), input.len(), compressed.as_mut_ptr(), compressed.len(), 6)
+        };
+        assert!(comp_len > 0);
+        let mut decompressed = vec![0u8; 256];
+        let decomp_len = unsafe {
+            hardopt_zlib_decompress(compressed.as_ptr(), comp_len as usize, decompressed.as_mut_ptr(), decompressed.len())
+        };
+        assert_eq!(decomp_len as usize, input.len());
+        assert_eq!(&decompressed[..input.len()], input);
+    }
+}
