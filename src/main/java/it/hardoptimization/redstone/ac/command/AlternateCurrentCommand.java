@@ -14,12 +14,11 @@ import it.hardoptimization.redstone.ac.util.profiler.ProfilerResults;
 import it.hardoptimization.redstone.ac.wire.UpdateOrder;
 import it.hardoptimization.redstone.ac.wire.WireHandler;
 
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.permissions.Permissions;
 
 public class AlternateCurrentCommand {
 
@@ -39,7 +38,7 @@ public class AlternateCurrentCommand {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		LiteralArgumentBuilder<CommandSourceStack> builder = Commands.
 			literal("alternatecurrent").
-			requires(Commands.hasPermission(Permissions.COMMANDS_MODERATOR)).
+			requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_MODERATORS)).
 			executes(context -> queryEnabled(context.getSource())).
 			then(Commands.
 				literal("on").
@@ -52,7 +51,15 @@ public class AlternateCurrentCommand {
 				executes(context -> queryUpdateOrder(context.getSource())).
 				then(Commands.
 					argument("updateOrder", StringArgumentType.word()).
-					suggests((context, suggestionBuilder) -> SharedSuggestionProvider.suggest(UPDATE_ORDERS, suggestionBuilder)).
+					suggests((context, suggestionBuilder) -> {
+						String remaining = suggestionBuilder.getRemaining().toLowerCase(java.util.Locale.ROOT);
+						for (String order : UPDATE_ORDERS) {
+							if (order.toLowerCase(java.util.Locale.ROOT).startsWith(remaining)) {
+								suggestionBuilder.suggest(order);
+							}
+						}
+						return suggestionBuilder.buildFuture();
+					}).
 					executes(context -> setUpdateOrder(context.getSource(), parseUpdateOrder(context, "updateOrder")))));
 
 		if (AlternateCurrentMod.DEBUG) {
