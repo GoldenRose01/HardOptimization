@@ -114,14 +114,13 @@ public final class HardOptCommand {
 		List<ChunkHotspot> hotspots = new ArrayList<>();
 		for (ServerLevel level : source.getServer().getAllLevels()) {
 			String dim = level.dimension().identifier().toString();
-			Map<Long, Integer> counts = new HashMap<>();
+			Map<ChunkPos, Integer> counts = new HashMap<>();
 			for (Entity entity : level.getAllEntities()) {
-				ChunkPos cp = entity.chunkPosition();
-				counts.merge(ChunkPos.asLong(cp.x, cp.z), 1, Integer::sum);
+				counts.merge(entity.chunkPosition(), 1, Integer::sum);
 			}
-			for (Map.Entry<Long, Integer> entry : counts.entrySet()) {
-				long key = entry.getKey();
-				hotspots.add(new ChunkHotspot(dim, ChunkPos.getX(key), ChunkPos.getZ(key), entry.getValue()));
+			for (Map.Entry<ChunkPos, Integer> entry : counts.entrySet()) {
+				ChunkPos cp = entry.getKey();
+				hotspots.add(new ChunkHotspot(dim, cp.x(), cp.z(), entry.getValue()));
 			}
 		}
 		hotspots.sort(Comparator.comparingInt(ChunkHotspot::entities).reversed());
