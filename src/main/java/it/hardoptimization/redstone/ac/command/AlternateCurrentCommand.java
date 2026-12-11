@@ -39,7 +39,7 @@ public class AlternateCurrentCommand {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		LiteralArgumentBuilder<CommandSourceStack> builder = Commands.
 			literal("alternatecurrent").
-			requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)).
+			requires(Commands.hasPermission(Permissions.COMMANDS_MODERATOR)).
 			executes(context -> queryEnabled(context.getSource())).
 			then(Commands.
 				literal("on").
@@ -53,11 +53,13 @@ public class AlternateCurrentCommand {
 				then(Commands.
 					argument("updateOrder", StringArgumentType.word()).
 					suggests((context, suggestionBuilder) -> SharedSuggestionProvider.suggest(UPDATE_ORDERS, suggestionBuilder)).
-					executes(context -> setUpdateOrder(context.getSource(), parseUpdateOrder(context, "updateOrder"))))).
-			then(Commands.
+					executes(context -> setUpdateOrder(context.getSource(), parseUpdateOrder(context, "updateOrder")))));
+
+		if (AlternateCurrentMod.DEBUG) {
+			builder.then(Commands.
 				literal("resetProfiler").
-				requires(source -> AlternateCurrentMod.DEBUG).
 				executes(context -> resetProfiler(context.getSource())));
+		}
 
 		dispatcher.register(builder);
 	}

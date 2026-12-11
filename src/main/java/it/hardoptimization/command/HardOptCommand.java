@@ -30,7 +30,6 @@ public final class HardOptCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("hardopt")
-			.requires(source -> true)
 			.executes(ctx -> showStatus(ctx.getSource()))
 			.then(Commands.literal("status").executes(ctx -> showStatus(ctx.getSource())))
 			.then(Commands.literal("modules").executes(ctx -> showModules(ctx.getSource())))

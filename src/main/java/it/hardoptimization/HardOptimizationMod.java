@@ -20,7 +20,7 @@ public class HardOptimizationMod implements ModInitializer {
 	public void onInitialize() {
 		HardOptimizationConfig cfg = HardOptimizationConfig.get();
 		NativeBridge.init();
-		LOGGER.info("[HardOptimization] Initialized for Minecraft 26.3 (MSPT budget: {} ms, workers: {})",
+		LOGGER.info("[HardOptimization] Initialized for Minecraft 26.4 (MSPT budget: {} ms, workers: {})",
 			cfg.targetMsptBudget, cfg.maxWorkerThreads);
 
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> BackgroundScheduler.init());

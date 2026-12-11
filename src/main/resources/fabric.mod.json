@@ -3,7 +3,7 @@
 	"id": "hardoptimization",
 	"version": "${version}",
 	"name": "HardOptimization",
-	"description": "High-impact server & memory optimization mod for Minecraft 26.3 Fabric. Preserves 100% vanilla parity and maximum mod compatibility.",
+	"description": "High-impact server & memory optimization mod for Minecraft 26.4 Fabric. Preserves 100% vanilla parity and maximum mod compatibility.",
 	"authors": [
 		"GoldenRose01"
 	],
@@ -19,7 +19,7 @@
 	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
-		"minecraft": ">=26.3 <26.5",
+		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*"
 	}
