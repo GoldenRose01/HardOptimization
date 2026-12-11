@@ -7,9 +7,33 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 public class HardOptimizationMixinPlugin implements IMixinConfigPlugin {
+	private record ModuleRule(String moduleName, Predicate<HardOptimizationConfig> enabled, String... conflictingMods) {
+	}
+
+	private static final ModuleRule REDSTONE_RULE = new ModuleRule("AlternateCurrentRedstone", cfg -> cfg.enableRedstoneFastPath, "alternate-current");
+
+	private static final Map<String, ModuleRule> MIXIN_RULES = Map.ofEntries(
+		Map.entry("MinecraftServerMixin", new ModuleRule("TickProfilerAndScheduler", cfg -> true)),
+		Map.entry("LevelMixin", new ModuleRule("ChunkLookupCache", cfg -> cfg.enableChunkLookupCache, "lithium")),
+		Map.entry("LevelBlockEntityMixin", new ModuleRule("BlockEntityCompaction", cfg -> cfg.enableBlockEntityCompaction)),
+		Map.entry("LevelTicksMixin", new ModuleRule("LevelTicksFastPath", cfg -> cfg.enableLevelTicksFastPath)),
+		Map.entry("ShapesMixin", new ModuleRule("ShapesFastPath", cfg -> cfg.enableShapesFastPath, "lithium")),
+		Map.entry("ChunkMapMixin", new ModuleRule("ChunkSaveThrottling", cfg -> cfg.enableChunkSaveThrottling, "c2me")),
+		Map.entry("EntityGetterMixin", new ModuleRule("EntityCollisionFastPath", cfg -> cfg.enableEntityCollisionFastPath, "lithium")),
+		Map.entry("LivingEntityMixin", new ModuleRule("EntityPushFastPath", cfg -> cfg.enableEntityPushFastPath, "lithium")),
+		Map.entry("MobMixin", new ModuleRule("AiThrottling", cfg -> cfg.enableAiThrottling)),
+		Map.entry("ItemEntityMixin", new ModuleRule("ItemMergeFastPath", cfg -> cfg.enableItemMergeFastPath)),
+		Map.entry("ExperienceOrbMixin", new ModuleRule("XpOrbMergeFastPath", cfg -> cfg.enableXpOrbMergeFastPath)),
+		Map.entry("AbstractArrowMixin", new ModuleRule("ArrowFastPath", cfg -> cfg.enableArrowFastPath)),
+		Map.entry("HopperBlockEntityMixin", new ModuleRule("HopperFastPath", cfg -> cfg.enableHopperFastPath, "lithium")),
+		Map.entry("CompressionEncoderMixin", new ModuleRule("NetworkCompressionOptimization", cfg -> cfg.enableNetworkBufferOptimization, "krypton"))
+	);
+
 	@Override
 	public void onLoad(String mixinPackage) {
 		HardOptimizationConfig.get();
@@ -23,35 +47,15 @@ public class HardOptimizationMixinPlugin implements IMixinConfigPlugin {
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
 		HardOptimizationConfig cfg = HardOptimizationConfig.get();
-
-		if (mixinClassName.endsWith("MinecraftServerMixin")) {
-			return ModCompat.shouldApplyModule("TickProfilerAndScheduler", true);
-		}
-		if (mixinClassName.endsWith("LevelMixin")) {
-			return ModCompat.shouldApplyModule("ChunkLookupCache", cfg.enableChunkLookupCache, "lithium");
-		}
-		if (mixinClassName.endsWith("ShapesMixin")) {
-			return ModCompat.shouldApplyModule("ShapesFastPath", cfg.enableShapesFastPath, "lithium");
-		}
-		if (mixinClassName.endsWith("EntityGetterMixin")) {
-			return ModCompat.shouldApplyModule("EntityCollisionFastPath", cfg.enableEntityCollisionFastPath, "lithium");
-		}
-		if (mixinClassName.endsWith("LivingEntityMixin")) {
-			return ModCompat.shouldApplyModule("EntityPushFastPath", cfg.enableEntityPushFastPath, "lithium");
-		}
-		if (mixinClassName.endsWith("HopperBlockEntityMixin")) {
-			return ModCompat.shouldApplyModule("HopperFastPath", cfg.enableHopperFastPath, "lithium");
-		}
-		if (mixinClassName.endsWith("ChunkMapMixin")) {
-			return ModCompat.shouldApplyModule("ChunkSaveThrottling", cfg.enableChunkSaveThrottling, "c2me");
-		}
-		if (mixinClassName.endsWith("CompressionEncoderMixin")) {
-			return ModCompat.shouldApplyModule("NetworkCompressionOptimization", cfg.enableNetworkBufferOptimization, "krypton");
-		}
 		if (mixinClassName.contains(".mixin.redstone.")) {
-			return ModCompat.shouldApplyModule("AlternateCurrentRedstone", cfg.enableRedstoneFastPath, "alternate-current");
+			return ModCompat.shouldApplyModule(REDSTONE_RULE.moduleName(), REDSTONE_RULE.enabled().test(cfg), REDSTONE_RULE.conflictingMods());
 		}
-		return true;
+		String simpleName = mixinClassName.substring(mixinClassName.lastIndexOf('.') + 1);
+		ModuleRule rule = MIXIN_RULES.get(simpleName);
+		if (rule == null) {
+			return true;
+		}
+		return ModCompat.shouldApplyModule(rule.moduleName(), rule.enabled().test(cfg), rule.conflictingMods());
 	}
 
 	@Override

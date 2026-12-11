@@ -27,7 +27,7 @@ public class HardOptimizationMod implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> BackgroundScheduler.shutdown());
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			HardOptCommand.register(dispatcher);
-			if (ModCompat.shouldApplyModule("AlternateCurrentRedstone", cfg.enableRedstoneFastPath, "alternate-current")) {
+			if (ModCompat.isModuleActive("AlternateCurrentRedstone")) {
 				AlternateCurrentCommand.register(dispatcher);
 			}
 		});

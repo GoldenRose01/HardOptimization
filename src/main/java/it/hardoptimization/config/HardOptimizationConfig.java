@@ -15,7 +15,7 @@ public final class HardOptimizationConfig {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("hardoptimization.json");
 
-	private static HardOptimizationConfig instance;
+	private static volatile HardOptimizationConfig instance;
 
 	public boolean enableTickBudgetedScheduler = true;
 	public double targetMsptBudget = 28.0;
@@ -38,16 +38,25 @@ public final class HardOptimizationConfig {
 	public boolean enableAutoTuning = true;
 	public boolean yieldToConflictingMods = true;
 
-	public static synchronized HardOptimizationConfig get() {
-		if (instance == null) {
-			instance = load();
+	public static HardOptimizationConfig get() {
+		HardOptimizationConfig current = instance;
+		if (current != null) {
+			return current;
 		}
-		return instance;
+		synchronized (HardOptimizationConfig.class) {
+			current = instance;
+			if (current == null) {
+				current = load();
+				instance = current;
+			}
+			return current;
+		}
 	}
 
 	public static synchronized HardOptimizationConfig reload() {
-		instance = load();
-		return instance;
+		HardOptimizationConfig loaded = load();
+		instance = loaded;
+		return loaded;
 	}
 
 	private static HardOptimizationConfig load() {

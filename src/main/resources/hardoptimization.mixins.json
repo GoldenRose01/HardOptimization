@@ -8,6 +8,7 @@
 		"server.MinecraftServerMixin",
 		"world.LevelChunkAccessor",
 		"world.LevelMixin",
+		"world.LevelBlockEntityMixin",
 		"world.LevelTicksMixin",
 		"redstone.ACExperimentalRedstoneUtilsMixin",
 		"redstone.ACMinecraftServerMixin",

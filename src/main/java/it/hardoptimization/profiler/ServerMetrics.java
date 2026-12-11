@@ -33,8 +33,12 @@ public final class ServerMetrics {
 		totalTicks.incrementAndGet();
 	}
 
+	public static long getCurrentTickElapsedNs() {
+		return System.nanoTime() - currentTickStartNs;
+	}
+
 	public static double getCurrentTickElapsedMs() {
-		return (System.nanoTime() - currentTickStartNs) / 1_000_000.0;
+		return getCurrentTickElapsedNs() / 1_000_000.0;
 	}
 
 	public static long getTotalTicks() {

@@ -17,7 +17,7 @@ public abstract class ChunkMapMixin {
 		if (!cfg.enableChunkSaveThrottling) {
 			return originalHaveTime;
 		}
-		final double budgetMs = cfg.targetMsptBudget;
-		return () -> originalHaveTime.getAsBoolean() && ServerMetrics.getCurrentTickElapsedMs() < budgetMs;
+		final long budgetNs = (long) (cfg.targetMsptBudget * 1_000_000.0);
+		return () -> originalHaveTime.getAsBoolean() && ServerMetrics.getCurrentTickElapsedNs() < budgetNs;
 	}
 }

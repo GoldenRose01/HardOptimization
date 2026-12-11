@@ -27,6 +27,10 @@ public final class ModCompat {
 	}
 
 	public static boolean shouldApplyModule(String moduleName, boolean configEnabled, String... conflictingModIds) {
+		ModuleState existing = STATES.get(moduleName);
+		if (existing != null) {
+			return existing.status() == ModuleStatus.ACTIVE;
+		}
 		HardOptimizationConfig config = HardOptimizationConfig.get();
 		if (!configEnabled) {
 			STATES.put(moduleName, new ModuleState(moduleName, ModuleStatus.DISABLED_BY_CONFIG, "Disabled in hardoptimization.json"));
@@ -42,6 +46,11 @@ public final class ModCompat {
 		}
 		STATES.put(moduleName, new ModuleState(moduleName, ModuleStatus.ACTIVE, "Running"));
 		return true;
+	}
+
+	public static boolean isModuleActive(String moduleName) {
+		ModuleState state = STATES.get(moduleName);
+		return state != null && state.status() == ModuleStatus.ACTIVE;
 	}
 
 	public static Map<String, ModuleState> getStates() {

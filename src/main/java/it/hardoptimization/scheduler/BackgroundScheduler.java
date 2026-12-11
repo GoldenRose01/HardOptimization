@@ -70,6 +70,9 @@ public final class BackgroundScheduler {
 	}
 
 	public static int drainWithinTickBudget() {
+		if (QUEUE_SIZE.get() == 0) {
+			return 0;
+		}
 		HardOptimizationConfig cfg = HardOptimizationConfig.get();
 		if (!cfg.enableTickBudgetedScheduler) {
 			int ran = 0;
@@ -83,9 +86,9 @@ public final class BackgroundScheduler {
 		}
 
 		int ran = 0;
-		double budgetMs = cfg.targetMsptBudget;
+		long budgetNs = (long) (cfg.targetMsptBudget * 1_000_000.0);
 		while (true) {
-			if (ran > 0 && ServerMetrics.getCurrentTickElapsedMs() >= budgetMs) {
+			if (ran > 0 && ServerMetrics.getCurrentTickElapsedNs() >= budgetNs) {
 				break;
 			}
 			Runnable r = MAIN_THREAD_QUEUE.poll();
