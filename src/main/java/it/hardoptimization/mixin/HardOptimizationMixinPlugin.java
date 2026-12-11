@@ -48,6 +48,9 @@ public class HardOptimizationMixinPlugin implements IMixinConfigPlugin {
 		if (mixinClassName.endsWith("CompressionEncoderMixin")) {
 			return ModCompat.shouldApplyModule("NetworkCompressionOptimization", cfg.enableNetworkBufferOptimization, "krypton");
 		}
+		if (mixinClassName.contains(".mixin.redstone.")) {
+			return ModCompat.shouldApplyModule("AlternateCurrentRedstone", cfg.enableRedstoneFastPath, "alternate-current");
+		}
 		return true;
 	}
 

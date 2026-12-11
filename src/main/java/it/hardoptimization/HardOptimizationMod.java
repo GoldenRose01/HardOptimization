@@ -1,8 +1,10 @@
 package it.hardoptimization;
 
 import it.hardoptimization.command.HardOptCommand;
+import it.hardoptimization.compat.ModCompat;
 import it.hardoptimization.config.HardOptimizationConfig;
 import it.hardoptimization.nativebridge.NativeBridge;
+import it.hardoptimization.redstone.ac.command.AlternateCurrentCommand;
 import it.hardoptimization.scheduler.BackgroundScheduler;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -23,8 +25,11 @@ public class HardOptimizationMod implements ModInitializer {
 
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> BackgroundScheduler.init());
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> BackgroundScheduler.shutdown());
-		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-			HardOptCommand.register(dispatcher)
-		);
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+			HardOptCommand.register(dispatcher);
+			if (ModCompat.shouldApplyModule("AlternateCurrentRedstone", cfg.enableRedstoneFastPath, "alternate-current")) {
+				AlternateCurrentCommand.register(dispatcher);
+			}
+		});
 	}
 }
