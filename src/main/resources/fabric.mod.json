@@ -12,11 +12,18 @@
 	"entrypoints": {
 		"main": [
 			"it.hardoptimization.HardOptimizationMod"
+		],
+		"modmenu": [
+			"it.hardoptimization.client.HardOptimizationModMenu"
 		]
 	},
 	"mixins": [
 		"hardoptimization.mixins.json"
 	],
+	"suggests": {
+		"modmenu": "*",
+		"cloth-config": "*"
+	},
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~26.4",

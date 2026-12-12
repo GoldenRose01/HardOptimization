@@ -2,7 +2,7 @@
 
 Mod **Fabric** per **Minecraft 26.3** (Fabric Loader `>=0.20.1`, Java `25`) focalizzata su prestazioni server (**20 TPS**, **MSPT < 30 ms**) e contenimento della memoria (**RAM < 16 GB**), mantenendo **100% parità vanilla** e **massima compatibilità con le altre mod**.
 
-## Moduli inclusi (v0.5rc1)
+## Moduli inclusi (v0.5rc3)
 
 - **Tick Profiler & Adaptive Scheduler (`TickProfilerAndScheduler`)**:
   - Misurazione ad alta precisione (`System.nanoTime()`) di TPS, MSPT (`avg`, `min`, `p95`, `p99`, `max`), Heap RAM e pause GC.
@@ -37,4 +37,4 @@ java -Xms8G -Xmx12G -XX:+UseZGC -XX:+AlwaysPreTouch -jar fabric-server-mc.26.3-l
 ```bash
 ./gradlew build
 ```
-Il JAR viene generato in `build/libs/hardoptimization-0.5rc1.jar`.
+Il JAR viene generato in `build/libs/hardoptimization-0.5rc3.jar`.
