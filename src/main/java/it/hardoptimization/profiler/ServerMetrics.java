@@ -12,6 +12,9 @@ public final class ServerMetrics {
 	private static int writeIndex = 0;
 	private static int count = 0;
 	private static volatile long currentTickStartNs = System.nanoTime();
+	// False outside tickServer (e.g. while the server stops). Without it the elapsed time keeps growing,
+	// the tick budget is always exceeded, and chunk unloads never run: save-and-quit then hangs.
+	private static volatile boolean tickRunning = false;
 	private static final AtomicLong totalTicks = new AtomicLong(0);
 
 	private ServerMetrics() {
@@ -19,10 +22,12 @@ public final class ServerMetrics {
 
 	public static void onTickStart() {
 		currentTickStartNs = System.nanoTime();
+		tickRunning = true;
 	}
 
 	public static void onTickEnd() {
 		long elapsed = System.nanoTime() - currentTickStartNs;
+		tickRunning = false;
 		synchronized (TICK_TIMES_NS) {
 			TICK_TIMES_NS[writeIndex] = elapsed;
 			writeIndex = (writeIndex + 1) % SAMPLE_SIZE;
@@ -34,6 +39,7 @@ public final class ServerMetrics {
 	}
 
 	public static long getCurrentTickElapsedNs() {
+		if (!tickRunning) return 0L;
 		return System.nanoTime() - currentTickStartNs;
 	}
 
