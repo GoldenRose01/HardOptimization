@@ -2,7 +2,7 @@ package it.hardoptimization.redstone.ac.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -50,7 +50,7 @@ public class AlternateCurrentCommand {
 				literal("updateOrder").
 				executes(context -> queryUpdateOrder(context.getSource())).
 				then(Commands.
-					argument("updateOrder", StringArgumentType.word()).
+					argument("updateOrder", StringArgument.word()).
 					suggests((context, suggestionBuilder) -> {
 						String remaining = suggestionBuilder.getRemaining().toLowerCase(java.util.Locale.ROOT);
 						for (String order : UPDATE_ORDERS) {
@@ -72,7 +72,7 @@ public class AlternateCurrentCommand {
 	}
 
 	private static UpdateOrder parseUpdateOrder(CommandContext<CommandSourceStack> context, String name) throws CommandSyntaxException {
-		String value = StringArgumentType.getString(context, name);
+		String value = StringArgument.getString(context, name);
 
 		try {
 			return UpdateOrder.byId(value);
