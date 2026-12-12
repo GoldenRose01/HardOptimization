@@ -31,7 +31,7 @@ public class ACServerLevelMixin implements IServerLevel {
 			value = "TAIL"
 		)
 	)
-	private void alternate_current$parseConfig(MinecraftServer server, Executor executor, LevelStorageSource.LevelStorageAccess storage, ServerLevelData data, ResourceKey<Level> key, LevelStem stem, boolean debug, long seed, List<CustomSpawner> customSpawners, boolean tickTime, CallbackInfo ci) {
+	private void alternate_current$parseConfig(MinecraftServer server, Executor executor, LevelStorageSource.LevelStorageAccess storage, ServerLevelData data, ResourceKey<Level> key, LevelStem stem, List<CustomSpawner> customSpawners, boolean tickTime, CallbackInfo ci) {
 		this.wireHandler = new WireHandler((ServerLevel)(Object)this, storage);
 	}
 
