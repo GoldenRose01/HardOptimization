@@ -51,15 +51,6 @@ public class AlternateCurrentCommand {
 				executes(context -> queryUpdateOrder(context.getSource())).
 				then(Commands.
 					argument("updateOrder", StringArgument.word()).
-					suggests((context, suggestionBuilder) -> {
-						String remaining = suggestionBuilder.getRemaining().toLowerCase(java.util.Locale.ROOT);
-						for (String order : UPDATE_ORDERS) {
-							if (order.toLowerCase(java.util.Locale.ROOT).startsWith(remaining)) {
-								suggestionBuilder.suggest(order);
-							}
-						}
-						return suggestionBuilder.buildFuture();
-					}).
 					executes(context -> setUpdateOrder(context.getSource(), parseUpdateOrder(context, "updateOrder")))));
 
 		if (AlternateCurrentMod.DEBUG) {
