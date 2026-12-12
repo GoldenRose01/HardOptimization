@@ -1,0 +1,21 @@
+{
+  "hardoptimization.tooltip.scheduler.tick_budgeted": "Distribuisce il lavoro del server tra i tick entro il budget MSPT. Disattivato: il lavoro viene eseguito nell'ordine vanilla.",
+  "hardoptimization.tooltip.scheduler.mspt_budget": "Millisecondi per tick che il server cerca di non superare (da 5 a 49). Valori più bassi rimandano più lavoro ai tick successivi. Predefinito 28. Letto a ogni tick, quindi si applica appena salvi.",
+  "hardoptimization.tooltip.scheduler.worker_threads": "Thread di lavoro della CPU usati dallo scheduler. Più thread possono velocizzare il lavoro in background sui server multi-core, ma usano più CPU. Il predefinito è metà dei core della CPU.",
+  "hardoptimization.tooltip.scheduler.auto_tuning": "Adatta il budget e il lavoro dello scheduler al carico attuale del server. Disattivato: viene sempre usato il budget MSPT fisso.",
+  "hardoptimization.tooltip.scheduler.ai_throttling": "Riduce la frequenza di aggiornamento dell'IA per i mob lontani o inattivi. Disattivato: ogni mob aggiorna la propria IA a ogni tick.",
+  "hardoptimization.tooltip.fast_paths.chunk_lookup_cache": "Memorizza le ricerche di chunk recenti, così le letture ripetute dello stesso chunk saltano la ricerca completa. Stessi risultati, meno lavoro.",
+  "hardoptimization.tooltip.fast_paths.shapes": "Usa un percorso più veloce per i controlli delle forme di collisione dei blocchi. Stessi risultati, meno tempo di CPU per controllo.",
+  "hardoptimization.tooltip.fast_paths.entity_collision": "Usa un percorso più veloce per i controlli di collisione tra entità. Interessa tutte le entità che si muovono e collidono.",
+  "hardoptimization.tooltip.fast_paths.entity_push": "Usa un percorso più veloce quando le entità si spingono a vicenda, ad esempio in folle o nei mob farm.",
+  "hardoptimization.tooltip.fast_paths.item_merge": "Usa un percorso più veloce quando gli stack di oggetti dello stesso tipo si uniscono.",
+  "hardoptimization.tooltip.fast_paths.xp_orb_merge": "Usa un percorso più veloce quando le sfere di esperienza vicine si uniscono.",
+  "hardoptimization.tooltip.fast_paths.arrow": "Usa un percorso di aggiornamento più veloce per frecce e altri proiettili in volo.",
+  "hardoptimization.tooltip.fast_paths.hopper": "Usa un percorso più veloce per i trasferimenti di oggetti tramite tramogge, utile per smistamento e farm.",
+  "hardoptimization.tooltip.fast_paths.block_entity_compaction": "Raggruppa gli aggiornamenti delle entità-blocco, così in ogni tick vengono eseguiti meno passaggi di aggiornamento separati.",
+  "hardoptimization.tooltip.fast_paths.redstone": "Usa un percorso più veloce per la propagazione della redstone e l'aggiornamento dei componenti. Utile nelle grandi costruzioni in redstone.",
+  "hardoptimization.tooltip.fast_paths.level_ticks": "Usa un percorso più veloce per i tick programmati di blocchi e fluidi, come gli aggiornamenti pendenti di redstone o acqua.",
+  "hardoptimization.tooltip.fast_paths.chunk_save_throttling": "Distribuisce nel tempo il salvataggio dei chunk invece di salvarne molti in un solo colpo. Può ridurre i picchi di lag durante il salvataggio automatico.",
+  "hardoptimization.tooltip.fast_paths.network_buffer": "Riutilizza i buffer di rete invece di allocarne uno nuovo per ogni pacchetto. Riduce il consumo di memoria sui server molto frequentati.",
+  "hardoptimization.tooltip.compatibility.yield_to_conflicting_mods": "Quando un altro mod modifica lo stesso codice di HardOptimization, disattiva la parte di HardOptimization che entra in conflitto. Consigliato: attivo. Disattivato: entrambi girano, con possibili crash o bug."
+}

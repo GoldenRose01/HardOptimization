@@ -1,0 +1,21 @@
+{
+  "hardoptimization.tooltip.scheduler.tick_budgeted": "Spreads server work across ticks within the MSPT budget. Off: work runs in the vanilla order.",
+  "hardoptimization.tooltip.scheduler.mspt_budget": "Milliseconds per tick the server aims to stay under (5 to 49). Lower means more work is deferred to later ticks. Default 28. Read every tick, so it applies as soon as you save.",
+  "hardoptimization.tooltip.scheduler.worker_threads": "CPU worker threads used by the scheduler. More threads can speed up background work on multi-core servers but use more CPU. Default is half the CPU cores.",
+  "hardoptimization.tooltip.scheduler.auto_tuning": "Adjusts the scheduler's budget and work to the current server load. Off: the fixed MSPT budget is always used.",
+  "hardoptimization.tooltip.scheduler.ai_throttling": "Reduces how often distant or idle mobs update their AI. Off: every mob updates its AI every tick.",
+  "hardoptimization.tooltip.fast_paths.chunk_lookup_cache": "Caches recent chunk lookups so repeated reads of the same chunk skip the full lookup. Same results, less work.",
+  "hardoptimization.tooltip.fast_paths.shapes": "Uses a faster path for block collision shape checks. Same results, less CPU time per check.",
+  "hardoptimization.tooltip.fast_paths.entity_collision": "Uses a faster path for entity collision checks. Affects all entities that move and collide.",
+  "hardoptimization.tooltip.fast_paths.entity_push": "Uses a faster path when entities push each other, such as in crowds or mob farms.",
+  "hardoptimization.tooltip.fast_paths.item_merge": "Uses a faster path when dropped item stacks of the same kind merge together.",
+  "hardoptimization.tooltip.fast_paths.xp_orb_merge": "Uses a faster path when XP orbs merge together near each other.",
+  "hardoptimization.tooltip.fast_paths.arrow": "Uses a faster update path for arrows and other projectiles in flight.",
+  "hardoptimization.tooltip.fast_paths.hopper": "Uses a faster path for hopper item transfers, which helps item-sorting and farm setups.",
+  "hardoptimization.tooltip.fast_paths.block_entity_compaction": "Groups block entity updates so fewer separate update passes run each tick.",
+  "hardoptimization.tooltip.fast_paths.redstone": "Uses a faster path for redstone power and component updates. Helps large redstone builds.",
+  "hardoptimization.tooltip.fast_paths.level_ticks": "Uses a faster path for scheduled block and fluid ticks, such as pending redstone or water updates.",
+  "hardoptimization.tooltip.fast_paths.chunk_save_throttling": "Spreads chunk saves over time instead of saving many chunks in one burst. Can reduce lag spikes during autosave.",
+  "hardoptimization.tooltip.fast_paths.network_buffer": "Reuses network buffers instead of allocating new ones for every packet. Reduces memory churn on busy servers.",
+  "hardoptimization.tooltip.compatibility.yield_to_conflicting_mods": "When another mod changes the same code as HardOptimization, turns off the HardOptimization part that clashes. Recommended on. Off: both run, which can cause crashes or bugs."
+}
